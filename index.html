@@ -48,6 +48,12 @@
       window.EJS_gameUrl = romUrl;
       window.EJS_pathtodata = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/";
       window.EJS_threads = true;
+      window.EJS_defaultOptions = {
+        "ppsspp_block_transfer_gpu": "disabled",
+        "ppsspp_skip_buffer_effects": "enabled",
+        "ppsspp_auto_frameskip": "enabled",
+        "ppsspp_frameskip": "1"
+      };
       window.EJS_startOnLoaded = true;
       const s = document.createElement("script");
       s.src = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/loader.js";
