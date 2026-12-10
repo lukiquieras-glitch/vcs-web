@@ -33,7 +33,7 @@
     }
     (async () => {
       let urls = [];
-      for (let i = 0; i < 86; i++) urls.push("https://cdn.jsdelivr.net/gh/lukiquieras-glitch/vcs-web@main/vcs.iso.part" + String(i).padStart(3, "0"));
+      for (let i = 0; i < 86; i++) urls.push("vcs.iso.part" + String(i).padStart(3, "0"));
       let buffers = [];
       for (let i = 0; i < urls.length; i += 3) {
         const batch = await Promise.all(urls.slice(i, i + 3).map(u => fetchPart(u)));
