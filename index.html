@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="coi-serviceworker.js"></script>
+  <meta charset="utf-8">
+  <title>GTA Vice City Stories</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; color: #fff; font-family: sans-serif; overflow: hidden; }
+    #game { width: 100vw; height: 100vh; display: none; }
+    #loading { position: absolute; top: 45%; width: 100%; text-align: center; font-size: 30px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="loading">CARGANDO GTA VCS... 0.00 MB</div>
+  <div id="game"></div>
+  <script>
+    const loading = document.getElementById("loading");
+    let loaded = 0;
+    async function fetchPart(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Error " + url);
+      const reader = res.body.getReader();
+      let chunks = [], rec = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        rec += value.length; loaded += value.length; chunks.push(value);
+        loading.textContent = "CARGANDO GTA VCS... " + (loaded / 1048576).toFixed(2) + " MB";
+      }
+      let out = new Uint8Array(rec), off = 0;
+      for (let c of chunks) { out.set(c, off); off += c.length; }
+      return out.buffer;
+    }
+    (async () => {
+      let urls = [];
+      for (let i = 0; i < 48; i++) urls.push("https://cdn.jsdelivr.net/gh/lukiquieras-glitch/vcs-web@main/vcs.cso.part" + String(i).padStart(3, "0"));
+      let buffers = [];
+      for (let i = 0; i < urls.length; i += 3) {
+        const batch = await Promise.all(urls.slice(i, i + 3).map(u => fetchPart(u)));
+        buffers.push(...batch);
+      }
+      const romUrl = URL.createObjectURL(new Blob(buffers));
+      loading.style.display = "none";
+      document.getElementById("game").style.display = "block";
+      window.EJS_player = "#game";
+      window.EJS_core = "psp";
+      window.EJS_gameName = "Grand Theft Auto - Vice City Stories";
+      window.EJS_gameUrl = romUrl;
+      window.EJS_pathtodata = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/";
+      window.EJS_threads = true;
+      window.EJS_startOnLoaded = true;
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/loader.js";
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
